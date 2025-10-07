@@ -10,6 +10,7 @@ using Academico.Models;
 
 namespace Academico.Controllers
 {
+    [Route("Instituicao")]
     public class InstituicaoController : Controller
     {
         private readonly EducacionalContext _context;
@@ -26,6 +27,7 @@ namespace Academico.Controllers
         }
 
         // GET: Instituicao/Details/5
+        [HttpGet("Detalhes/{id}")]
         public async Task<IActionResult> Details(long? id)
         {
             if (id == null)
@@ -44,6 +46,7 @@ namespace Academico.Controllers
         }
 
         // GET: Instituicao/Create
+        [HttpGet("Criar")]
         public IActionResult Create()
         {
             return View();
@@ -52,7 +55,7 @@ namespace Academico.Controllers
         // POST: Instituicao/Create
         // To protect from overposting attacks, enable the specific properties you want to bind to.
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
+        [HttpPost("Criar")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("InstituicaoID,Nome,Telefone")] Instituicao instituicao)
         {
@@ -66,6 +69,7 @@ namespace Academico.Controllers
         }
 
         // GET: Instituicao/Edit/5
+        [HttpGet("Editar/{id}")]
         public async Task<IActionResult> Edit(long? id)
         {
             if (id == null)
@@ -84,7 +88,7 @@ namespace Academico.Controllers
         // POST: Instituicao/Edit/5
         // To protect from overposting attacks, enable the specific properties you want to bind to.
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
+        [HttpPost("Editar/{id}")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(long id, [Bind("InstituicaoID,Nome,Telefone")] Instituicao instituicao)
         {
@@ -117,6 +121,7 @@ namespace Academico.Controllers
         }
 
         // GET: Instituicao/Delete/5
+        [HttpGet("Excluir/{id}")]
         public async Task<IActionResult> Delete(long? id)
         {
             if (id == null)
@@ -135,7 +140,7 @@ namespace Academico.Controllers
         }
 
         // POST: Instituicao/Delete/5
-        [HttpPost, ActionName("Delete")]
+        [HttpPost("Excluir/{id}"), ActionName("Excluir")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(long id)
         {

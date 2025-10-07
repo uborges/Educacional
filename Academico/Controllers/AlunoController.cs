@@ -1,65 +1,81 @@
-﻿using Academico.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using Academico.Data;
+using Academico.Models;
 
 namespace Academico.Controllers
 {
+    [Route("Aluno")]
     public class AlunoController : Controller
     {
-        private static List<Aluno> _alunos = new List<Aluno>();
-        public IActionResult Index()
+        private readonly EducacionalContext _context;
+
+        public AlunoController(EducacionalContext context)
         {
-            return View(_alunos);
+            _context = context;
         }
+
+        // GET: Aluno
+        public async Task<IActionResult> Index()
+        {
+            return View(await _context.Alunos.ToListAsync());
+        }
+
+        // GET: Aluno/Details/5
+        [HttpGet("Detalhes/{id}")]
+        public async Task<IActionResult> Details(int? id)
+        {
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            var aluno = await _context.Alunos
+                .FirstOrDefaultAsync(m => m.AlunoID == id);
+            if (aluno == null)
+            {
+                return NotFound();
+            }
+
+            return View(aluno);
+        }
+
+        // GET: Aluno/Create
+        [HttpGet("Criar")]
         public IActionResult Create()
         {
             return View();
         }
 
-        [HttpPost]
-        public IActionResult Create(Aluno aluno)
-        {
-            try
-            {
-                if(ModelState.IsValid)
-                {
-                    aluno.AlunoID = _alunos.Select(a => a.AlunoID).DefaultIfEmpty(0).Max()+1;
-                    _alunos.Add(aluno);
-                    return RedirectToAction("Index");
-                }
-                return View(aluno);
-            }
-            catch
-            {
-                return View(aluno);
-            }
-            
-        }
-
-        public IActionResult Edit(int id)
-        {
-            var aluno = _alunos.FirstOrDefault(a => a.AlunoID == id);
-            if (aluno == null)
-            {
-                return NotFound();
-            }
-            return View(aluno);
-        }
-
-        [HttpPost]
+        // POST: Aluno/Create
+        [HttpPost("Criar")]
         [ValidateAntiForgeryToken]
-        public IActionResult Edit(Aluno aluno)
+        public async Task<IActionResult> Create([Bind("AlunoID,Nome,Email,Cep")] Aluno aluno)
         {
             if (ModelState.IsValid)
             {
-                _alunos.Remove(_alunos.Where(a => a.AlunoID == aluno.AlunoID).First());
-                _alunos.Add(aluno);
-                return RedirectToAction("Index");
+                _context.Add(aluno);
+                await _context.SaveChangesAsync();
+                return RedirectToAction(nameof(Index));
             }
             return View(aluno);
         }
-        public IActionResult Details(int id)
+
+        // GET: Aluno/Edit/5
+        [HttpGet("Editar/{id}")]
+        public async Task<IActionResult> Edit(int? id)
         {
-            var aluno = _alunos.FirstOrDefault(a => a.AlunoID == id);
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            var aluno = await _context.Alunos.FindAsync(id);
             if (aluno == null)
             {
                 return NotFound();
@@ -67,36 +83,76 @@ namespace Academico.Controllers
             return View(aluno);
         }
 
-        public IActionResult Delete(int id)
-        {
-            var aluno = _alunos.FirstOrDefault(a => a.AlunoID == id);
-            if (aluno == null)
-            {
-                return NotFound();
-            }
-            return View(aluno);
-        }
-
-        [HttpPost, ActionName("Delete")]
+        // POST: Aluno/Edit/5
+        [HttpPost("Editar/{id}")]
         [ValidateAntiForgeryToken]
-        public IActionResult DeleteConfirmed(int id)
+        public async Task<IActionResult> Edit(int id, [Bind("AlunoID,Nome,Email,Cep")] Aluno aluno)
         {
-            
-            try
+            if (id != aluno.AlunoID)
             {
-                var aluno = _alunos.FirstOrDefault(a => a.AlunoID == id);
-                if(aluno == null)
+                return NotFound();
+            }
+
+            if (ModelState.IsValid)
+            {
+                try
                 {
-                    return NotFound();
+                    _context.Update(aluno);
+                    await _context.SaveChangesAsync();
                 }
-                _alunos.Remove(aluno);
-                return RedirectToAction("Index");
+                catch (DbUpdateConcurrencyException)
+                {
+                    if (!AlunoExists(aluno.AlunoID))
+                    {
+                        return NotFound();
+                    }
+                    else
+                    {
+                        throw;
+                    }
+                }
+                return RedirectToAction(nameof(Index));
             }
-            catch
+            return View(aluno);
+        }
+
+        // GET: Aluno/Delete/5
+        [HttpGet("Excluir/{id}")]
+        public async Task<IActionResult> Delete(int? id)
+        {
+            if (id == null)
             {
-                
+                return NotFound();
             }
-            return RedirectToAction("Index");
+
+            var aluno = await _context.Alunos
+                .FirstOrDefaultAsync(m => m.AlunoID == id);
+            if (aluno == null)
+            {
+                return NotFound();
+            }
+
+            return View(aluno);
+        }
+
+        // POST: Aluno/Delete/5
+        [HttpPost("Excluir/{id}"), ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var aluno = await _context.Alunos.FindAsync(id);
+            if (aluno != null)
+            {
+                _context.Alunos.Remove(aluno);
+            }
+
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
+        }
+
+        private bool AlunoExists(int id)
+        {
+            return _context.Alunos.Any(e => e.AlunoID == id);
         }
     }
 }

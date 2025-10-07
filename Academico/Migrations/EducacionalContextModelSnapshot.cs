@@ -21,6 +21,60 @@ namespace Academico.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Academico.Models.Aluno", b =>
+                {
+                    b.Property<int>("AlunoID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AlunoID"));
+
+                    b.Property<string>("Cep")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("AlunoID");
+
+                    b.ToTable("Alunos");
+                });
+
+            modelBuilder.Entity("Academico.Models.Curso", b =>
+                {
+                    b.Property<int>("CursoID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CursoID"));
+
+                    b.Property<int>("CargaHoraria")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DepartamentoID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Descricao")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("CursoID");
+
+                    b.HasIndex("DepartamentoID");
+
+                    b.ToTable("Cursos");
+                });
+
             modelBuilder.Entity("Academico.Models.Departamento", b =>
                 {
                     b.Property<int>("Id")
@@ -62,6 +116,17 @@ namespace Academico.Migrations
                     b.HasKey("InstituicaoID");
 
                     b.ToTable("Instituicoes");
+                });
+
+            modelBuilder.Entity("Academico.Models.Curso", b =>
+                {
+                    b.HasOne("Academico.Models.Departamento", "Departamento")
+                        .WithMany()
+                        .HasForeignKey("DepartamentoID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Departamento");
                 });
 
             modelBuilder.Entity("Academico.Models.Departamento", b =>

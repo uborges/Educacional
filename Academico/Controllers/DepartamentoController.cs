@@ -10,6 +10,7 @@ using Academico.Models;
 
 namespace Academico.Controllers
 {
+    [Route("Departamento")]
     public class DepartamentoController : Controller
     {
         private readonly EducacionalContext _context;
@@ -27,6 +28,7 @@ namespace Academico.Controllers
         }
 
         // GET: Departamento/Details/5
+        [HttpGet("Detalhes/{id}")]
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -46,16 +48,17 @@ namespace Academico.Controllers
         }
 
         // GET: Departamento/Create
+        [HttpGet("Criar")]
         public IActionResult Create()
         {
-            ViewData["InstituicaoID"] = new SelectList(_context.Instituicoes, "InstituicaoID", "InstituicaoID");
+            ViewData["InstituicaoID"] = new SelectList(_context.Instituicoes, "InstituicaoID", "Nome");
             return View();
         }
 
         // POST: Departamento/Create
         // To protect from overposting attacks, enable the specific properties you want to bind to.
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
+        [HttpPost("Criar")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("Id,Nome,InstituicaoID")] Departamento departamento)
         {
@@ -65,11 +68,12 @@ namespace Academico.Controllers
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["InstituicaoID"] = new SelectList(_context.Instituicoes, "InstituicaoID", "InstituicaoID", departamento.InstituicaoID);
+            ViewData["InstituicaoID"] = new SelectList(_context.Instituicoes, "InstituicaoID", "Nome", departamento.InstituicaoID);
             return View(departamento);
         }
 
         // GET: Departamento/Edit/5
+        [HttpGet("Editar/{id}")]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -82,14 +86,14 @@ namespace Academico.Controllers
             {
                 return NotFound();
             }
-            ViewData["InstituicaoID"] = new SelectList(_context.Instituicoes, "InstituicaoID", "InstituicaoID", departamento.InstituicaoID);
+            ViewData["InstituicaoID"] = new SelectList(_context.Instituicoes, "InstituicaoID", "Nome", departamento.InstituicaoID);
             return View(departamento);
         }
 
         // POST: Departamento/Edit/5
         // To protect from overposting attacks, enable the specific properties you want to bind to.
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
+        [HttpPost("Editar/{id}")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("Id,Nome,InstituicaoID")] Departamento departamento)
         {
@@ -118,11 +122,12 @@ namespace Academico.Controllers
                 }
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["InstituicaoID"] = new SelectList(_context.Instituicoes, "InstituicaoID", "InstituicaoID", departamento.InstituicaoID);
+            ViewData["InstituicaoID"] = new SelectList(_context.Instituicoes, "InstituicaoID", "Nome", departamento.InstituicaoID);
             return View(departamento);
         }
 
         // GET: Departamento/Delete/5
+        [HttpGet("Excluir/{id}")]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -142,7 +147,7 @@ namespace Academico.Controllers
         }
 
         // POST: Departamento/Delete/5
-        [HttpPost, ActionName("Delete")]
+        [HttpPost("Excluir/{id}"), ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
